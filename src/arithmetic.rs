@@ -48,13 +48,7 @@ pub struct Arithmetic {
 }
 
 impl Arithmetic {
-    pub fn new(op: ArithmeticOperator, left: ArithmeticBase, right: ArithmeticBase) -> Self {
-        Self {
-            op,
-            left: ArithmeticItem::Base(left),
-            right: ArithmeticItem::Base(right),
-        }
-    }
+    pub fn new(op: ArithmeticOperator, left: ArithmeticBase, right: ArithmeticBase) -> Self { panic!("STUB: not implemented") }
 }
 
 #[derive(Debug, Clone, Deserialize, Eq, Hash, PartialEq, Serialize)]
@@ -69,175 +63,50 @@ impl ArithmeticExpression {
         left: ArithmeticBase,
         right: ArithmeticBase,
         alias: Option<String>,
-    ) -> Self {
-        Self {
-            ari: Arithmetic {
-                op,
-                left: ArithmeticItem::Base(left),
-                right: ArithmeticItem::Base(right),
-            },
-            alias,
-        }
-    }
+    ) -> Self { panic!("STUB: not implemented") }
 }
 
 impl fmt::Display for ArithmeticOperator {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match *self {
-            ArithmeticOperator::Add => write!(f, "+"),
-            ArithmeticOperator::Subtract => write!(f, "-"),
-            ArithmeticOperator::Multiply => write!(f, "*"),
-            ArithmeticOperator::Divide => write!(f, "/"),
-        }
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 impl fmt::Display for ArithmeticBase {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match *self {
-            ArithmeticBase::Column(ref col) => write!(f, "{}", col),
-            ArithmeticBase::Scalar(ref lit) => write!(f, "{}", lit.to_string()),
-            ArithmeticBase::Bracketed(ref ari) => write!(f, "({})", ari),
-        }
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 impl fmt::Display for ArithmeticItem {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match *self {
-            ArithmeticItem::Base(ref b) => write!(f, "{}", b),
-            ArithmeticItem::Expr(ref expr) => write!(f, "{}", expr),
-        }
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 impl fmt::Display for Arithmetic {
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        write!(f, "{} {} {}", self.left, self.op, self.right)
-    }
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 impl fmt::Display for ArithmeticExpression {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match self.alias {
-            Some(ref alias) => write!(f, "{} AS {}", self.ari, alias),
-            None => write!(f, "{}", self.ari),
-        }
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
-fn arithmetic_cast_helper(i: &[u8]) -> IResult<&[u8], (ArithmeticBase, Option<SqlType>)> {
-    let (remaining_input, (_, _, _, _, a_base, _, _, _, _sign, sql_type, _, _)) = tuple((
-        tag_no_case("cast"),
-        multispace0,
-        tag("("),
-        multispace0,
-        // TODO(malte): should be arbitrary expr
-        arithmetic_base,
-        multispace1,
-        tag_no_case("as"),
-        multispace1,
-        opt(terminated(tag_no_case("signed"), multispace1)),
-        type_identifier,
-        multispace0,
-        tag(")"),
-    ))(i)?;
+fn arithmetic_cast_helper(i: &[u8]) -> IResult<&[u8], (ArithmeticBase, Option<SqlType>)> { panic!("STUB: not implemented") }
 
-    Ok((remaining_input, (a_base, Some(sql_type))))
-}
+pub fn arithmetic_cast(i: &[u8]) -> IResult<&[u8], (ArithmeticBase, Option<SqlType>)> { panic!("STUB: not implemented") }
 
-pub fn arithmetic_cast(i: &[u8]) -> IResult<&[u8], (ArithmeticBase, Option<SqlType>)> {
-    alt((arithmetic_cast_helper, map(arithmetic_base, |v| (v, None))))(i)
-}
+pub fn add_sub_operator(i: &[u8]) -> IResult<&[u8], ArithmeticOperator> { panic!("STUB: not implemented") }
 
-pub fn add_sub_operator(i: &[u8]) -> IResult<&[u8], ArithmeticOperator> {
-    alt((
-        map(tag("+"), |_| ArithmeticOperator::Add),
-        map(tag("-"), |_| ArithmeticOperator::Subtract),
-    ))(i)
-}
+pub fn mul_div_operator(i: &[u8]) -> IResult<&[u8], ArithmeticOperator> { panic!("STUB: not implemented") }
 
-pub fn mul_div_operator(i: &[u8]) -> IResult<&[u8], ArithmeticOperator> {
-    alt((
-        map(tag("*"), |_| ArithmeticOperator::Multiply),
-        map(tag("/"), |_| ArithmeticOperator::Divide),
-    ))(i)
-}
+pub fn arithmetic_base(i: &[u8]) -> IResult<&[u8], ArithmeticBase> { panic!("STUB: not implemented") }
 
-// Base case for nested arithmetic expressions: column name or literal.
-pub fn arithmetic_base(i: &[u8]) -> IResult<&[u8], ArithmeticBase> {
-    alt((
-        map(integer_literal, ArithmeticBase::Scalar),
-        map(column_identifier_no_alias, ArithmeticBase::Column),
-        map(
-            delimited(
-                terminated(tag("("), multispace0),
-                arithmetic,
-                preceded(multispace0, tag(")")),
-            ),
-            |ari| ArithmeticBase::Bracketed(Box::new(ari)),
-        ),
-    ))(i)
-}
+fn arithmetic(i: &[u8]) -> IResult<&[u8], Arithmetic> { panic!("STUB: not implemented") }
 
-fn arithmetic(i: &[u8]) -> IResult<&[u8], Arithmetic> {
-    let res = expr(i)?;
-    match res.1 {
-        ArithmeticItem::Base(ArithmeticBase::Column(_))
-        | ArithmeticItem::Base(ArithmeticBase::Scalar(_)) => {
-            Err(Error(nom::error::Error::new(i, nom::error::ErrorKind::Tag)))
-        } // no operator
-        ArithmeticItem::Base(ArithmeticBase::Bracketed(expr)) => Ok((res.0, *expr)),
-        ArithmeticItem::Expr(expr) => Ok((res.0, *expr)),
-    }
-}
+fn expr(i: &[u8]) -> IResult<&[u8], ArithmeticItem> { panic!("STUB: not implemented") }
 
-fn expr(i: &[u8]) -> IResult<&[u8], ArithmeticItem> {
-    map(pair(term, many0(expr_rest)), |(item, rs)| {
-        rs.into_iter().fold(item, |acc, (o, r)| {
-            ArithmeticItem::Expr(Box::new(Arithmetic {
-                op: o,
-                left: acc,
-                right: r,
-            }))
-        })
-    })(i)
-}
+fn expr_rest(i: &[u8]) -> IResult<&[u8], (ArithmeticOperator, ArithmeticItem)> { panic!("STUB: not implemented") }
 
-fn expr_rest(i: &[u8]) -> IResult<&[u8], (ArithmeticOperator, ArithmeticItem)> {
-    separated_pair(preceded(multispace0, add_sub_operator), multispace0, term)(i)
-}
+fn term(i: &[u8]) -> IResult<&[u8], ArithmeticItem> { panic!("STUB: not implemented") }
 
-fn term(i: &[u8]) -> IResult<&[u8], ArithmeticItem> {
-    map(pair(arithmetic_cast, many0(term_rest)), |(b, rs)| {
-        rs.into_iter()
-            .fold(ArithmeticItem::Base(b.0), |acc, (o, r)| {
-                ArithmeticItem::Expr(Box::new(Arithmetic {
-                    op: o,
-                    left: acc,
-                    right: r,
-                }))
-            })
-    })(i)
-}
+fn term_rest(i: &[u8]) -> IResult<&[u8], (ArithmeticOperator, ArithmeticItem)> { panic!("STUB: not implemented") }
 
-fn term_rest(i: &[u8]) -> IResult<&[u8], (ArithmeticOperator, ArithmeticItem)> {
-    separated_pair(
-        preceded(multispace0, mul_div_operator),
-        multispace0,
-        map(arithmetic_cast, |b| ArithmeticItem::Base(b.0)),
-    )(i)
-}
-
-// Parse simple arithmetic expressions combining literals, and columns and literals.
-pub fn arithmetic_expression(i: &[u8]) -> IResult<&[u8], ArithmeticExpression> {
-    map(pair(arithmetic, opt(as_alias)), |(ari, opt_alias)| {
-        ArithmeticExpression {
-            ari,
-            alias: opt_alias.map(String::from),
-        }
-    })(i)
-}
+pub fn arithmetic_expression(i: &[u8]) -> IResult<&[u8], ArithmeticExpression> { panic!("STUB: not implemented") }
 
 #[cfg(test)]
 mod tests {
@@ -267,9 +136,6 @@ mod tests {
             "2 * 10 AS twenty ",
         ];
 
-        // N.B. trailing space in "5 + foo " is required because `sql_identifier`'s keyword
-        // detection requires a follow-up character (in practice, there always is one because we
-        // use semicolon-terminated queries).
         let col_lit_ae = [
             "foo+5",
             "foo + 5",
@@ -373,7 +239,6 @@ mod tests {
             "CAST(5 AS bigint) - foo AS 5_minus_foo",
         ];
 
-        // XXX(malte): currently discards the cast and type information!
         let expected = [
             ArithmeticExpression::new(
                 Add,

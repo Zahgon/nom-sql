@@ -29,30 +29,7 @@ pub struct CreateTableStatement {
 }
 
 impl fmt::Display for CreateTableStatement {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "CREATE TABLE {} ", escape_if_keyword(&self.table.name))?;
-        write!(f, "(")?;
-        write!(
-            f,
-            "{}",
-            self.fields
-                .iter()
-                .map(|field| format!("{}", field))
-                .collect::<Vec<_>>()
-                .join(", ")
-        )?;
-        if let Some(ref keys) = self.keys {
-            write!(
-                f,
-                ", {}",
-                keys.iter()
-                    .map(|key| format!("{}", key))
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            )?;
-        }
-        write!(f, ")")
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
@@ -62,12 +39,7 @@ pub enum SelectSpecification {
 }
 
 impl fmt::Display for SelectSpecification {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match *self {
-            SelectSpecification::Compound(ref csq) => write!(f, "{}", csq),
-            SelectSpecification::Simple(ref sq) => write!(f, "{}", sq),
-        }
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
@@ -78,377 +50,38 @@ pub struct CreateViewStatement {
 }
 
 impl fmt::Display for CreateViewStatement {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "CREATE VIEW {} ", escape_if_keyword(&self.name))?;
-        if !self.fields.is_empty() {
-            write!(f, "(")?;
-            write!(
-                f,
-                "{}",
-                self.fields
-                    .iter()
-                    .map(|field| format!("{}", field))
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            )?;
-            write!(f, ") ")?;
-        }
-        write!(f, "AS ")?;
-        write!(f, "{}", self.definition)
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
-// MySQL grammar element for index column definition (§13.1.18, index_col_name)
-pub fn index_col_name(i: &[u8]) -> IResult<&[u8], (Column, Option<u16>, Option<OrderType>)> {
-    let (remaining_input, (column, len_u8, order)) = tuple((
-        terminated(column_identifier_no_alias, multispace0),
-        opt(delimited(tag("("), digit1, tag(")"))),
-        opt(order_type),
-    ))(i)?;
-    let len = len_u8.map(|l| u16::from_str(str::from_utf8(l).unwrap()).unwrap());
+pub fn index_col_name(i: &[u8]) -> IResult<&[u8], (Column, Option<u16>, Option<OrderType>)> { panic!("STUB: not implemented") }
 
-    Ok((remaining_input, (column, len, order)))
-}
+pub fn index_col_list(i: &[u8]) -> IResult<&[u8], Vec<Column>> { panic!("STUB: not implemented") }
 
-// Helper for list of index columns
-pub fn index_col_list(i: &[u8]) -> IResult<&[u8], Vec<Column>> {
-    many0(map(
-        terminated(index_col_name, opt(ws_sep_comma)),
-        // XXX(malte): ignores length and order
-        |e| e.0,
-    ))(i)
-}
+pub fn key_specification(i: &[u8]) -> IResult<&[u8], TableKey> { panic!("STUB: not implemented") }
 
-// Parse rule for an individual key specification.
-pub fn key_specification(i: &[u8]) -> IResult<&[u8], TableKey> {
-    alt((full_text_key, primary_key, unique, key_or_index))(i)
-}
+fn full_text_key(i: &[u8]) -> IResult<&[u8], TableKey> { panic!("STUB: not implemented") }
 
-fn full_text_key(i: &[u8]) -> IResult<&[u8], TableKey> {
-    let (remaining_input, (_, _, _, _, name, _, columns)) = tuple((
-        tag_no_case("fulltext"),
-        multispace1,
-        alt((tag_no_case("key"), tag_no_case("index"))),
-        multispace1,
-        opt(sql_identifier),
-        multispace0,
-        delimited(
-            tag("("),
-            delimited(multispace0, index_col_list, multispace0),
-            tag(")"),
-        ),
-    ))(i)?;
+fn primary_key(i: &[u8]) -> IResult<&[u8], TableKey> { panic!("STUB: not implemented") }
 
-    match name {
-        Some(name) => {
-            let n = String::from_utf8(name.to_vec()).unwrap();
-            Ok((remaining_input, TableKey::FulltextKey(Some(n), columns)))
-        }
-        None => Ok((remaining_input, TableKey::FulltextKey(None, columns))),
-    }
-}
+fn unique(i: &[u8]) -> IResult<&[u8], TableKey> { panic!("STUB: not implemented") }
 
-fn primary_key(i: &[u8]) -> IResult<&[u8], TableKey> {
-    let (remaining_input, (_, _, columns, _)) = tuple((
-        tag_no_case("primary key"),
-        multispace0,
-        delimited(
-            tag("("),
-            delimited(multispace0, index_col_list, multispace0),
-            tag(")"),
-        ),
-        opt(map(
-            preceded(multispace1, tag_no_case("auto_increment")),
-            |_| (),
-        )),
-    ))(i)?;
+fn key_or_index(i: &[u8]) -> IResult<&[u8], TableKey> { panic!("STUB: not implemented") }
 
-    Ok((remaining_input, TableKey::PrimaryKey(columns)))
-}
+pub fn key_specification_list(i: &[u8]) -> IResult<&[u8], Vec<TableKey>> { panic!("STUB: not implemented") }
 
-fn unique(i: &[u8]) -> IResult<&[u8], TableKey> {
-    // TODO: add branching to correctly parse whitespace after `unique`
-    let (remaining_input, (_, _, _, name, _, columns)) = tuple((
-        tag_no_case("unique"),
-        opt(preceded(
-            multispace1,
-            alt((tag_no_case("key"), tag_no_case("index"))),
-        )),
-        multispace0,
-        opt(sql_identifier),
-        multispace0,
-        delimited(
-            tag("("),
-            delimited(multispace0, index_col_list, multispace0),
-            tag(")"),
-        ),
-    ))(i)?;
+fn field_specification(i: &[u8]) -> IResult<&[u8], ColumnSpecification> { panic!("STUB: not implemented") }
 
-    match name {
-        Some(name) => {
-            let n = String::from_utf8(name.to_vec()).unwrap();
-            Ok((remaining_input, TableKey::UniqueKey(Some(n), columns)))
-        }
-        None => Ok((remaining_input, TableKey::UniqueKey(None, columns))),
-    }
-}
+pub fn field_specification_list(i: &[u8]) -> IResult<&[u8], Vec<ColumnSpecification>> { panic!("STUB: not implemented") }
 
-fn key_or_index(i: &[u8]) -> IResult<&[u8], TableKey> {
-    let (remaining_input, (_, _, name, _, columns)) = tuple((
-        alt((tag_no_case("key"), tag_no_case("index"))),
-        multispace0,
-        sql_identifier,
-        multispace0,
-        delimited(
-            tag("("),
-            delimited(multispace0, index_col_list, multispace0),
-            tag(")"),
-        ),
-    ))(i)?;
+pub fn column_constraint(i: &[u8]) -> IResult<&[u8], Option<ColumnConstraint>> { panic!("STUB: not implemented") }
 
-    let n = String::from_utf8(name.to_vec()).unwrap();
-    Ok((remaining_input, TableKey::Key(n, columns)))
-}
+fn fixed_point(i: &[u8]) -> IResult<&[u8], Literal> { panic!("STUB: not implemented") }
 
-// Parse rule for a comma-separated list.
-pub fn key_specification_list(i: &[u8]) -> IResult<&[u8], Vec<TableKey>> {
-    many1(terminated(key_specification, opt(ws_sep_comma)))(i)
-}
+fn default(i: &[u8]) -> IResult<&[u8], Option<ColumnConstraint>> { panic!("STUB: not implemented") }
 
-fn field_specification(i: &[u8]) -> IResult<&[u8], ColumnSpecification> {
-    let (remaining_input, (column, field_type, constraints, comment, _)) = tuple((
-        column_identifier_no_alias,
-        opt(delimited(multispace1, type_identifier, multispace0)),
-        many0(column_constraint),
-        opt(parse_comment),
-        opt(ws_sep_comma),
-    ))(i)?;
+pub fn creation(i: &[u8]) -> IResult<&[u8], CreateTableStatement> { panic!("STUB: not implemented") }
 
-    let sql_type = match field_type {
-        None => SqlType::Text,
-        Some(ref t) => t.clone(),
-    };
-    Ok((
-        remaining_input,
-        ColumnSpecification {
-            column,
-            sql_type,
-            constraints: constraints.into_iter().filter_map(|m| m).collect(),
-            comment,
-        },
-    ))
-}
-
-// Parse rule for a comma-separated list.
-pub fn field_specification_list(i: &[u8]) -> IResult<&[u8], Vec<ColumnSpecification>> {
-    many1(field_specification)(i)
-}
-
-// Parse rule for a column definition constraint.
-pub fn column_constraint(i: &[u8]) -> IResult<&[u8], Option<ColumnConstraint>> {
-    let not_null = map(
-        delimited(multispace0, tag_no_case("not null"), multispace0),
-        |_| Some(ColumnConstraint::NotNull),
-    );
-    let null = map(
-        delimited(multispace0, tag_no_case("null"), multispace0),
-        |_| None,
-    );
-    let auto_increment = map(
-        delimited(multispace0, tag_no_case("auto_increment"), multispace0),
-        |_| Some(ColumnConstraint::AutoIncrement),
-    );
-    let primary_key = map(
-        delimited(multispace0, tag_no_case("primary key"), multispace0),
-        |_| Some(ColumnConstraint::PrimaryKey),
-    );
-    let unique = map(
-        delimited(multispace0, tag_no_case("unique"), multispace0),
-        |_| Some(ColumnConstraint::Unique),
-    );
-    let character_set = map(
-        preceded(
-            delimited(multispace0, tag_no_case("character set"), multispace1),
-            sql_identifier,
-        ),
-        |cs| {
-            let char_set = str::from_utf8(cs).unwrap().to_owned();
-            Some(ColumnConstraint::CharacterSet(char_set))
-        },
-    );
-    let collate = map(
-        preceded(
-            delimited(multispace0, tag_no_case("collate"), multispace1),
-            sql_identifier,
-        ),
-        |c| {
-            let collation = str::from_utf8(c).unwrap().to_owned();
-            Some(ColumnConstraint::Collation(collation))
-        },
-    );
-
-    alt((
-        not_null,
-        null,
-        auto_increment,
-        default,
-        primary_key,
-        unique,
-        character_set,
-        collate,
-    ))(i)
-}
-
-fn fixed_point(i: &[u8]) -> IResult<&[u8], Literal> {
-    let (remaining_input, (i, _, f)) = tuple((digit1, tag("."), digit1))(i)?;
-
-    Ok((
-        remaining_input,
-        Literal::FixedPoint(Real {
-            integral: i32::from_str(str::from_utf8(i).unwrap()).unwrap(),
-            fractional: i32::from_str(str::from_utf8(f).unwrap()).unwrap(),
-        }),
-    ))
-}
-
-fn default(i: &[u8]) -> IResult<&[u8], Option<ColumnConstraint>> {
-    let (remaining_input, (_, _, _, def, _)) = tuple((
-        multispace0,
-        tag_no_case("default"),
-        multispace1,
-        alt((
-            map(
-                delimited(tag("'"), take_until("'"), tag("'")),
-                |s: &[u8]| Literal::String(String::from_utf8(s.to_vec()).unwrap()),
-            ),
-            fixed_point,
-            map(digit1, |d| {
-                let d_i64 = i64::from_str(str::from_utf8(d).unwrap()).unwrap();
-                Literal::Integer(d_i64)
-            }),
-            map(tag("''"), |_| Literal::String(String::from(""))),
-            map(tag_no_case("null"), |_| Literal::Null),
-            map(tag_no_case("current_timestamp"), |_| {
-                Literal::CurrentTimestamp
-            }),
-        )),
-        multispace0,
-    ))(i)?;
-
-    Ok((remaining_input, Some(ColumnConstraint::DefaultValue(def))))
-}
-
-// Parse rule for a SQL CREATE TABLE query.
-// TODO(malte): support types, TEMPORARY tables, IF NOT EXISTS, AS stmt
-pub fn creation(i: &[u8]) -> IResult<&[u8], CreateTableStatement> {
-    let (remaining_input, (_, _, _, _, table, _, _, _, fields_list, _, keys_list, _, _, _, _, _)) =
-        tuple((
-            tag_no_case("create"),
-            multispace1,
-            tag_no_case("table"),
-            multispace1,
-            schema_table_reference,
-            multispace0,
-            tag("("),
-            multispace0,
-            field_specification_list,
-            multispace0,
-            opt(key_specification_list),
-            multispace0,
-            tag(")"),
-            multispace0,
-            table_options,
-            statement_terminator,
-        ))(i)?;
-
-    // "table AS alias" isn't legal in CREATE statements
-    assert!(table.alias.is_none());
-    // attach table names to columns:
-    let fields = fields_list
-        .into_iter()
-        .map(|field| {
-            let column = Column {
-                table: Some(table.name.clone()),
-                ..field.column
-            };
-
-            ColumnSpecification { column, ..field }
-        })
-        .collect();
-
-    // and to keys:
-    let keys = keys_list.and_then(|ks| {
-        Some(
-            ks.into_iter()
-                .map(|key| {
-                    let attach_names = |columns: Vec<Column>| {
-                        columns
-                            .into_iter()
-                            .map(|column| Column {
-                                table: Some(table.name.clone()),
-                                ..column
-                            })
-                            .collect()
-                    };
-
-                    match key {
-                        TableKey::PrimaryKey(columns) => {
-                            TableKey::PrimaryKey(attach_names(columns))
-                        }
-                        TableKey::UniqueKey(name, columns) => {
-                            TableKey::UniqueKey(name, attach_names(columns))
-                        }
-                        TableKey::FulltextKey(name, columns) => {
-                            TableKey::FulltextKey(name, attach_names(columns))
-                        }
-                        TableKey::Key(name, columns) => TableKey::Key(name, attach_names(columns)),
-                    }
-                })
-                .collect(),
-        )
-    });
-
-    Ok((
-        remaining_input,
-        CreateTableStatement {
-            table,
-            fields,
-            keys,
-        },
-    ))
-}
-
-// Parse rule for a SQL CREATE VIEW query.
-pub fn view_creation(i: &[u8]) -> IResult<&[u8], CreateViewStatement> {
-    let (remaining_input, (_, _, _, _, name_slice, _, _, _, def, _)) = tuple((
-        tag_no_case("create"),
-        multispace1,
-        tag_no_case("view"),
-        multispace1,
-        sql_identifier,
-        multispace1,
-        tag_no_case("as"),
-        multispace1,
-        alt((
-            map(compound_selection, |s| SelectSpecification::Compound(s)),
-            map(nested_selection, |s| SelectSpecification::Simple(s)),
-        )),
-        statement_terminator,
-    ))(i)?;
-
-    let name = String::from_utf8(name_slice.to_vec()).unwrap();
-    let fields = vec![]; // TODO(malte): support
-    let definition = Box::new(def);
-
-    Ok((
-        remaining_input,
-        CreateViewStatement {
-            name,
-            fields,
-            definition,
-        },
-    ))
-}
+pub fn view_creation(i: &[u8]) -> IResult<&[u8], CreateViewStatement> { panic!("STUB: not implemented") }
 
 #[cfg(test)]
 mod tests {
@@ -477,8 +110,7 @@ mod tests {
 
     #[test]
     fn field_spec() {
-        // N.B. trailing comma here because field_specification_list! doesn't handle the eof case
-        // because it is never validly the end of a query
+        
         let qstring = "id bigint(20), name varchar(255),";
 
         let res = field_specification_list(qstring.as_bytes());
@@ -633,7 +265,7 @@ mod tests {
 
     #[test]
     fn keys() {
-        // simple primary key
+        
         let qstring = "CREATE TABLE users (id bigint(20), name varchar(255), email varchar(255), \
                        PRIMARY KEY (id));";
 
@@ -652,7 +284,6 @@ mod tests {
             }
         );
 
-        // named unique key
         let qstring = "CREATE TABLE users (id bigint(20), name varchar(255), email varchar(255), \
                        UNIQUE KEY id_k (id));";
 
@@ -773,7 +404,7 @@ mod tests {
         let qstring = "CREATE TABLE `auth_group` (
                        `id` integer AUTO_INCREMENT NOT NULL PRIMARY KEY,
                        `name` varchar(80) NOT NULL UNIQUE)";
-        // TODO(malte): INTEGER isn't quite reflected right here, perhaps
+        
         let expected = "CREATE TABLE auth_group (\
                         id INT(32) AUTO_INCREMENT NOT NULL PRIMARY KEY, \
                         name VARCHAR(80) NOT NULL UNIQUE)";

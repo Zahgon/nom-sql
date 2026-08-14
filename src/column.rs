@@ -19,24 +19,7 @@ pub enum FunctionExpression {
 }
 
 impl Display for FunctionExpression {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match *self {
-            FunctionExpression::Avg(ref col, d) if d => write!(f, "avg(distinct {})", col),
-            FunctionExpression::Count(ref col, d) if d => write!(f, "count(distinct {})", col),
-            FunctionExpression::Sum(ref col, d) if d => write!(f, "sum(distinct {})", col),
-
-            FunctionExpression::Avg(ref col, _) => write!(f, "avg({})", col),
-            FunctionExpression::Count(ref col, _) => write!(f, "count({})", col),
-            FunctionExpression::CountStar => write!(f, "count(*)"),
-            FunctionExpression::Sum(ref col, _) => write!(f, "sum({})", col),
-            FunctionExpression::Max(ref col) => write!(f, "max({})", col),
-            FunctionExpression::Min(ref col) => write!(f, "min({})", col),
-            FunctionExpression::GroupConcat(ref col, ref s) => {
-                write!(f, "group_concat({}, {})", col, s)
-            }
-            FunctionExpression::Generic(ref name, ref args) => write!(f, "{}({})", name, args),
-        }
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
@@ -45,24 +28,11 @@ pub struct FunctionArguments {
 }
 
 impl Display for FunctionArguments {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(
-            f,
-            "{}",
-            self.arguments
-                .iter()
-                .map(|arg| format!("{}", arg))
-                .collect::<Vec<String>>()
-                .join(",")
-        )?;
-        Ok(())
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 impl<'a> From<Vec<FunctionArgument>> for FunctionArguments {
-    fn from(args: Vec<FunctionArgument>) -> FunctionArguments {
-        FunctionArguments { arguments: args }
-    }
+    fn from(args: Vec<FunctionArgument>) -> FunctionArguments { panic!("STUB: not implemented") }
 }
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
@@ -72,15 +42,7 @@ pub enum FunctionArgument {
 }
 
 impl Display for FunctionArgument {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match *self {
-            FunctionArgument::Column(ref col) => write!(f, "{}", col)?,
-            FunctionArgument::Conditional(ref e) => {
-                write!(f, "{}", e)?;
-            }
-        }
-        Ok(())
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
@@ -92,71 +54,19 @@ pub struct Column {
 }
 
 impl fmt::Display for Column {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        if let Some(ref table) = self.table {
-            write!(
-                f,
-                "{}.{}",
-                escape_if_keyword(table),
-                escape_if_keyword(&self.name)
-            )?;
-        } else if let Some(ref function) = self.function {
-            write!(f, "{}", *function)?;
-        } else {
-            write!(f, "{}", escape_if_keyword(&self.name))?;
-        }
-        if let Some(ref alias) = self.alias {
-            write!(f, " AS {}", escape_if_keyword(alias))?;
-        }
-        Ok(())
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 impl<'a> From<&'a str> for Column {
-    fn from(c: &str) -> Column {
-        match c.find(".") {
-            None => Column {
-                name: String::from(c),
-                alias: None,
-                table: None,
-                function: None,
-            },
-            Some(i) => Column {
-                name: String::from(&c[i + 1..]),
-                alias: None,
-                table: Some(String::from(&c[0..i])),
-                function: None,
-            },
-        }
-    }
+    fn from(c: &str) -> Column { panic!("STUB: not implemented") }
 }
 
 impl Ord for Column {
-    fn cmp(&self, other: &Column) -> Ordering {
-        if self.table.is_some() && other.table.is_some() {
-            match self.table.cmp(&other.table) {
-                Ordering::Equal => self.name.cmp(&other.name),
-                x => x,
-            }
-        } else {
-            self.name.cmp(&other.name)
-        }
-    }
+    fn cmp(&self, other: &Column) -> Ordering { panic!("STUB: not implemented") }
 }
 
 impl PartialOrd for Column {
-    fn partial_cmp(&self, other: &Column) -> Option<Ordering> {
-        if self.table.is_some() && other.table.is_some() {
-            match self.table.cmp(&other.table) {
-                Ordering::Equal => Some(self.name.cmp(&other.name)),
-                x => Some(x),
-            }
-        } else if self.table.is_none() && other.table.is_none() {
-            Some(self.name.cmp(&other.name))
-        } else {
-            None
-        }
-    }
+    fn partial_cmp(&self, other: &Column) -> Option<Ordering> { panic!("STUB: not implemented") }
 }
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
@@ -171,19 +81,7 @@ pub enum ColumnConstraint {
 }
 
 impl fmt::Display for ColumnConstraint {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match *self {
-            ColumnConstraint::NotNull => write!(f, "NOT NULL"),
-            ColumnConstraint::CharacterSet(ref charset) => write!(f, "CHARACTER SET {}", charset),
-            ColumnConstraint::Collation(ref collation) => write!(f, "COLLATE {}", collation),
-            ColumnConstraint::DefaultValue(ref literal) => {
-                write!(f, "DEFAULT {}", literal.to_string())
-            }
-            ColumnConstraint::AutoIncrement => write!(f, "AUTO_INCREMENT"),
-            ColumnConstraint::PrimaryKey => write!(f, "PRIMARY KEY"),
-            ColumnConstraint::Unique => write!(f, "UNIQUE"),
-        }
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
@@ -195,45 +93,17 @@ pub struct ColumnSpecification {
 }
 
 impl fmt::Display for ColumnSpecification {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(
-            f,
-            "{} {}",
-            escape_if_keyword(&self.column.name),
-            self.sql_type
-        )?;
-        for constraint in self.constraints.iter() {
-            write!(f, " {}", constraint)?;
-        }
-        if let Some(ref comment) = self.comment {
-            write!(f, " COMMENT '{}'", comment)?;
-        }
-        Ok(())
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 impl ColumnSpecification {
-    pub fn new(column: Column, sql_type: SqlType) -> ColumnSpecification {
-        ColumnSpecification {
-            column,
-            sql_type,
-            constraints: vec![],
-            comment: None,
-        }
-    }
+    pub fn new(column: Column, sql_type: SqlType) -> ColumnSpecification { panic!("STUB: not implemented") }
 
     pub fn with_constraints(
         column: Column,
         sql_type: SqlType,
         constraints: Vec<ColumnConstraint>,
-    ) -> ColumnSpecification {
-        ColumnSpecification {
-            column,
-            sql_type,
-            constraints,
-            comment: None,
-        }
-    }
+    ) -> ColumnSpecification { panic!("STUB: not implemented") }
 }
 
 #[cfg(test)]
@@ -259,19 +129,19 @@ mod tests {
     #[test]
     fn print_function_column() {
         let c1 = Column {
-            name: "".into(), // must be present, but will be ignored
+            name: "".into(), 
             alias: Some("foo".into()),
             table: None,
             function: Some(Box::new(FunctionExpression::CountStar)),
         };
         let c2 = Column {
-            name: "".into(), // must be present, but will be ignored
+            name: "".into(), 
             alias: None,
             table: None,
             function: Some(Box::new(FunctionExpression::CountStar)),
         };
         let c3 = Column {
-            name: "".into(), // must be present, but will be ignored
+            name: "".into(), 
             alias: None,
             table: None,
             function: Some(Box::new(FunctionExpression::Sum(

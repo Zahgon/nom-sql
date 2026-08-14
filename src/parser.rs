@@ -27,51 +27,20 @@ pub enum SqlQuery {
 }
 
 impl fmt::Display for SqlQuery {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match *self {
-            SqlQuery::Select(ref select) => write!(f, "{}", select),
-            SqlQuery::Insert(ref insert) => write!(f, "{}", insert),
-            SqlQuery::CreateTable(ref create) => write!(f, "{}", create),
-            SqlQuery::CreateView(ref create) => write!(f, "{}", create),
-            SqlQuery::Delete(ref delete) => write!(f, "{}", delete),
-            SqlQuery::DropTable(ref drop) => write!(f, "{}", drop),
-            SqlQuery::Update(ref update) => write!(f, "{}", update),
-            SqlQuery::Set(ref set) => write!(f, "{}", set),
-            _ => unimplemented!(),
-        }
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
-pub fn sql_query(i: &[u8]) -> IResult<&[u8], SqlQuery> {
-    alt((
-        map(creation, |c| SqlQuery::CreateTable(c)),
-        map(insertion, |i| SqlQuery::Insert(i)),
-        map(compound_selection, |cs| SqlQuery::CompoundSelect(cs)),
-        map(selection, |s| SqlQuery::Select(s)),
-        map(deletion, |d| SqlQuery::Delete(d)),
-        map(drop_table, |dt| SqlQuery::DropTable(dt)),
-        map(updating, |u| SqlQuery::Update(u)),
-        map(set, |s| SqlQuery::Set(s)),
-        map(view_creation, |vc| SqlQuery::CreateView(vc)),
-    ))(i)
-}
+pub fn sql_query(i: &[u8]) -> IResult<&[u8], SqlQuery> { panic!("STUB: not implemented") }
 
 pub fn parse_query_bytes<T>(input: T) -> Result<SqlQuery, &'static str>
 where
     T: AsRef<[u8]>,
-{
-    match sql_query(input.as_ref()) {
-        Ok((_, o)) => Ok(o),
-        Err(_) => Err("failed to parse query"),
-    }
-}
+{ panic!("STUB: not implemented") }
 
 pub fn parse_query<T>(input: T) -> Result<SqlQuery, &'static str>
 where
     T: AsRef<str>,
-{
-    parse_query_bytes(input.as_ref().trim().as_bytes())
-}
+{ panic!("STUB: not implemented") }
 
 #[cfg(test)]
 mod tests {

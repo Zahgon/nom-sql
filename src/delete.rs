@@ -18,34 +18,10 @@ pub struct DeleteStatement {
 }
 
 impl fmt::Display for DeleteStatement {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "DELETE FROM ")?;
-        write!(f, "{}", escape_if_keyword(&self.table.name))?;
-        if let Some(ref where_clause) = self.where_clause {
-            write!(f, " WHERE ")?;
-            write!(f, "{}", where_clause)?;
-        }
-        Ok(())
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
-pub fn deletion(i: &[u8]) -> IResult<&[u8], DeleteStatement> {
-    let (remaining_input, (_, _, table, where_clause, _)) = tuple((
-        tag_no_case("delete"),
-        delimited(multispace1, tag_no_case("from"), multispace1),
-        schema_table_reference,
-        opt(where_clause),
-        statement_terminator,
-    ))(i)?;
-
-    Ok((
-        remaining_input,
-        DeleteStatement {
-            table,
-            where_clause,
-        },
-    ))
-}
+pub fn deletion(i: &[u8]) -> IResult<&[u8], DeleteStatement> { panic!("STUB: not implemented") }
 
 #[cfg(test)]
 mod tests {

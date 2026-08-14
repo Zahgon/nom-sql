@@ -20,48 +20,10 @@ pub struct UpdateStatement {
 }
 
 impl fmt::Display for UpdateStatement {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "UPDATE {} ", escape_if_keyword(&self.table.name))?;
-        assert!(self.fields.len() > 0);
-        write!(
-            f,
-            "SET {}",
-            self.fields
-                .iter()
-                .map(|&(ref col, ref literal)| format!("{} = {}", col, literal.to_string()))
-                .collect::<Vec<_>>()
-                .join(", ")
-        )?;
-        if let Some(ref where_clause) = self.where_clause {
-            write!(f, " WHERE ")?;
-            write!(f, "{}", where_clause)?;
-        }
-        Ok(())
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
-pub fn updating(i: &[u8]) -> IResult<&[u8], UpdateStatement> {
-    let (remaining_input, (_, _, table, _, _, _, fields, _, where_clause, _)) = tuple((
-        tag_no_case("update"),
-        multispace1,
-        table_reference,
-        multispace1,
-        tag_no_case("set"),
-        multispace1,
-        assignment_expr_list,
-        multispace0,
-        opt(where_clause),
-        statement_terminator,
-    ))(i)?;
-    Ok((
-        remaining_input,
-        UpdateStatement {
-            table,
-            fields,
-            where_clause,
-        },
-    ))
-}
+pub fn updating(i: &[u8]) -> IResult<&[u8], UpdateStatement> { panic!("STUB: not implemented") }
 
 #[cfg(test)]
 mod tests {

@@ -25,93 +25,16 @@ pub struct InsertStatement {
 }
 
 impl fmt::Display for InsertStatement {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "INSERT INTO {}", escape_if_keyword(&self.table.name))?;
-        if let Some(ref fields) = self.fields {
-            write!(
-                f,
-                " ({})",
-                fields
-                    .iter()
-                    .map(|ref col| col.name.to_owned())
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            )?;
-        }
-        write!(
-            f,
-            " VALUES {}",
-            self.data
-                .iter()
-                .map(|datas| format!(
-                    "({})",
-                    datas
-                        .into_iter()
-                        .map(|l| l.to_string())
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                ))
-                .collect::<Vec<_>>()
-                .join(", ")
-        )
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
-fn fields(i: &[u8]) -> IResult<&[u8], Vec<Column>> {
-    delimited(
-        preceded(tag("("), multispace0),
-        field_list,
-        delimited(multispace0, tag(")"), multispace1),
-    )(i)
-}
+fn fields(i: &[u8]) -> IResult<&[u8], Vec<Column>> { panic!("STUB: not implemented") }
 
-fn data(i: &[u8]) -> IResult<&[u8], Vec<Literal>> {
-    delimited(tag("("), value_list, preceded(tag(")"), opt(ws_sep_comma)))(i)
-}
+fn data(i: &[u8]) -> IResult<&[u8], Vec<Literal>> { panic!("STUB: not implemented") }
 
-fn on_duplicate(i: &[u8]) -> IResult<&[u8], Vec<(Column, FieldValueExpression)>> {
-    preceded(
-        multispace0,
-        preceded(
-            tag_no_case("on duplicate key update"),
-            preceded(multispace1, assignment_expr_list),
-        ),
-    )(i)
-}
+fn on_duplicate(i: &[u8]) -> IResult<&[u8], Vec<(Column, FieldValueExpression)>> { panic!("STUB: not implemented") }
 
-// Parse rule for a SQL insert query.
-// TODO(malte): support REPLACE, nested selection, DEFAULT VALUES
-pub fn insertion(i: &[u8]) -> IResult<&[u8], InsertStatement> {
-    let (remaining_input, (_, ignore_res, _, _, _, table, _, fields, _, _, data, on_duplicate, _)) =
-        tuple((
-            tag_no_case("insert"),
-            opt(preceded(multispace1, tag_no_case("ignore"))),
-            multispace1,
-            tag_no_case("into"),
-            multispace1,
-            schema_table_reference,
-            multispace0,
-            opt(fields),
-            tag_no_case("values"),
-            multispace0,
-            many1(data),
-            opt(on_duplicate),
-            statement_terminator,
-        ))(i)?;
-    assert!(table.alias.is_none());
-    let ignore = ignore_res.is_some();
-
-    Ok((
-        remaining_input,
-        InsertStatement {
-            table,
-            fields,
-            data,
-            ignore,
-            on_duplicate,
-        },
-    ))
-}
+pub fn insertion(i: &[u8]) -> IResult<&[u8], InsertStatement> { panic!("STUB: not implemented") }
 
 #[cfg(test)]
 mod tests {
@@ -190,7 +113,6 @@ mod tests {
         );
     }
 
-    // Issue #3
     #[test]
     fn insert_without_spaces() {
         let qstring = "INSERT INTO users(id, name) VALUES(42, \"test\");";

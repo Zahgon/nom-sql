@@ -26,22 +26,7 @@ pub struct GroupByClause {
 }
 
 impl fmt::Display for GroupByClause {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "GROUP BY ")?;
-        write!(
-            f,
-            "{}",
-            self.columns
-                .iter()
-                .map(|c| format!("{}", c))
-                .collect::<Vec<_>>()
-                .join(", ")
-        )?;
-        if let Some(ref having) = self.having {
-            write!(f, " HAVING {}", having)?;
-        }
-        Ok(())
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
@@ -52,12 +37,7 @@ pub struct JoinClause {
 }
 
 impl fmt::Display for JoinClause {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "{}", self.operator)?;
-        write!(f, " {}", self.right)?;
-        write!(f, " {}", self.constraint)?;
-        Ok(())
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
@@ -67,13 +47,7 @@ pub struct LimitClause {
 }
 
 impl fmt::Display for LimitClause {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "LIMIT {}", self.limit)?;
-        if self.offset > 0 {
-            write!(f, " OFFSET {}", self.offset)?;
-        }
-        Ok(())
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 #[derive(Clone, Debug, Default, Eq, Hash, PartialEq, Serialize, Deserialize)]
@@ -89,222 +63,28 @@ pub struct SelectStatement {
 }
 
 impl fmt::Display for SelectStatement {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "SELECT ")?;
-        if self.distinct {
-            write!(f, "DISTINCT ")?;
-        }
-        write!(
-            f,
-            "{}",
-            self.fields
-                .iter()
-                .map(|field| format!("{}", field))
-                .collect::<Vec<_>>()
-                .join(", ")
-        )?;
-
-        if self.tables.len() > 0 {
-            write!(f, " FROM ")?;
-            write!(
-                f,
-                "{}",
-                self.tables
-                    .iter()
-                    .map(|table| format!("{}", table))
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            )?;
-        }
-        for jc in &self.join {
-            write!(f, " {}", jc)?;
-        }
-        if let Some(ref where_clause) = self.where_clause {
-            write!(f, " WHERE ")?;
-            write!(f, "{}", where_clause)?;
-        }
-        if let Some(ref group_by) = self.group_by {
-            write!(f, " {}", group_by)?;
-        }
-        if let Some(ref order) = self.order {
-            write!(f, " {}", order)?;
-        }
-        if let Some(ref limit) = self.limit {
-            write!(f, " {}", limit)?;
-        }
-        Ok(())
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
-fn having_clause(i: &[u8]) -> IResult<&[u8], ConditionExpression> {
-    let (remaining_input, (_, _, _, ce)) = tuple((
-        multispace0,
-        tag_no_case("having"),
-        multispace1,
-        condition_expr,
-    ))(i)?;
+fn having_clause(i: &[u8]) -> IResult<&[u8], ConditionExpression> { panic!("STUB: not implemented") }
 
-    Ok((remaining_input, ce))
-}
+pub fn group_by_clause(i: &[u8]) -> IResult<&[u8], GroupByClause> { panic!("STUB: not implemented") }
 
-// Parse GROUP BY clause
-pub fn group_by_clause(i: &[u8]) -> IResult<&[u8], GroupByClause> {
-    let (remaining_input, (_, _, _, columns, having)) = tuple((
-        multispace0,
-        tag_no_case("group by"),
-        multispace1,
-        field_list,
-        opt(having_clause),
-    ))(i)?;
+fn offset(i: &[u8]) -> IResult<&[u8], u64> { panic!("STUB: not implemented") }
 
-    Ok((remaining_input, GroupByClause { columns, having }))
-}
+pub fn limit_clause(i: &[u8]) -> IResult<&[u8], LimitClause> { panic!("STUB: not implemented") }
 
-fn offset(i: &[u8]) -> IResult<&[u8], u64> {
-    let (remaining_input, (_, _, _, val)) = tuple((
-        multispace0,
-        tag_no_case("offset"),
-        multispace1,
-        unsigned_number,
-    ))(i)?;
+fn join_constraint(i: &[u8]) -> IResult<&[u8], JoinConstraint> { panic!("STUB: not implemented") }
 
-    Ok((remaining_input, val))
-}
+fn join_clause(i: &[u8]) -> IResult<&[u8], JoinClause> { panic!("STUB: not implemented") }
 
-// Parse LIMIT clause
-pub fn limit_clause(i: &[u8]) -> IResult<&[u8], LimitClause> {
-    let (remaining_input, (_, _, _, limit, opt_offset)) = tuple((
-        multispace0,
-        tag_no_case("limit"),
-        multispace1,
-        unsigned_number,
-        opt(offset),
-    ))(i)?;
-    let offset = match opt_offset {
-        None => 0,
-        Some(v) => v,
-    };
+fn join_rhs(i: &[u8]) -> IResult<&[u8], JoinRightSide> { panic!("STUB: not implemented") }
 
-    Ok((remaining_input, LimitClause { limit, offset }))
-}
+pub fn where_clause(i: &[u8]) -> IResult<&[u8], ConditionExpression> { panic!("STUB: not implemented") }
 
-fn join_constraint(i: &[u8]) -> IResult<&[u8], JoinConstraint> {
-    let using_clause = map(
-        tuple((
-            tag_no_case("using"),
-            multispace1,
-            delimited(
-                terminated(tag("("), multispace0),
-                field_list,
-                preceded(multispace0, tag(")")),
-            ),
-        )),
-        |t| JoinConstraint::Using(t.2),
-    );
-    let on_condition = alt((
-        delimited(
-            terminated(tag("("), multispace0),
-            condition_expr,
-            preceded(multispace0, tag(")")),
-        ),
-        condition_expr,
-    ));
-    let on_clause = map(tuple((tag_no_case("on"), multispace1, on_condition)), |t| {
-        JoinConstraint::On(t.2)
-    });
+pub fn selection(i: &[u8]) -> IResult<&[u8], SelectStatement> { panic!("STUB: not implemented") }
 
-    alt((using_clause, on_clause))(i)
-}
-
-// Parse JOIN clause
-fn join_clause(i: &[u8]) -> IResult<&[u8], JoinClause> {
-    let (remaining_input, (_, _natural, operator, _, right, _, constraint)) = tuple((
-        multispace0,
-        opt(terminated(tag_no_case("natural"), multispace1)),
-        join_operator,
-        multispace1,
-        join_rhs,
-        multispace1,
-        join_constraint,
-    ))(i)?;
-
-    Ok((
-        remaining_input,
-        JoinClause {
-            operator,
-            right,
-            constraint,
-        },
-    ))
-}
-
-fn join_rhs(i: &[u8]) -> IResult<&[u8], JoinRightSide> {
-    let nested_select = map(
-        tuple((
-            delimited(tag("("), nested_selection, tag(")")),
-            opt(as_alias),
-        )),
-        |t| JoinRightSide::NestedSelect(Box::new(t.0), t.1.map(String::from)),
-    );
-    let nested_join = map(delimited(tag("("), join_clause, tag(")")), |nj| {
-        JoinRightSide::NestedJoin(Box::new(nj))
-    });
-    let table = map(table_reference, |t| JoinRightSide::Table(t));
-    let tables = map(delimited(tag("("), table_list, tag(")")), |tables| {
-        JoinRightSide::Tables(tables)
-    });
-    alt((nested_select, nested_join, table, tables))(i)
-}
-
-// Parse WHERE clause of a selection
-pub fn where_clause(i: &[u8]) -> IResult<&[u8], ConditionExpression> {
-    let (remaining_input, (_, _, _, where_condition)) = tuple((
-        multispace0,
-        tag_no_case("where"),
-        multispace1,
-        condition_expr,
-    ))(i)?;
-
-    Ok((remaining_input, where_condition))
-}
-
-// Parse rule for a SQL selection query.
-pub fn selection(i: &[u8]) -> IResult<&[u8], SelectStatement> {
-    terminated(nested_selection, statement_terminator)(i)
-}
-
-pub fn nested_selection(i: &[u8]) -> IResult<&[u8], SelectStatement> {
-    let (
-        remaining_input,
-        (_, _, distinct, _, fields, _, tables, join, where_clause, group_by, order, limit),
-    ) = tuple((
-        tag_no_case("select"),
-        multispace1,
-        opt(tag_no_case("distinct")),
-        multispace0,
-        field_definition_expr,
-        delimited(multispace0, tag_no_case("from"), multispace0),
-        table_list,
-        many0(join_clause),
-        opt(where_clause),
-        opt(group_by_clause),
-        opt(order_clause),
-        opt(limit_clause),
-    ))(i)?;
-    Ok((
-        remaining_input,
-        SelectStatement {
-            tables,
-            distinct: distinct.is_some(),
-            fields,
-            join,
-            where_clause,
-            group_by,
-            order,
-            limit,
-        },
-    ))
-}
+pub fn nested_selection(i: &[u8]) -> IResult<&[u8], SelectStatement> { panic!("STUB: not implemented") }
 
 #[cfg(test)]
 mod tests {
@@ -361,9 +141,7 @@ mod tests {
         use common::Literal;
 
         let qstring = "SELECT NULL, 1, \"foo\", CURRENT_TIME FROM users;";
-        // TODO: doesn't support selecting literals without a FROM clause, which is still valid SQL
-        //        let qstring = "SELECT NULL, 1, \"foo\";";
-
+        
         let res = selection(qstring.as_bytes());
         assert_eq!(
             res.unwrap().1,
@@ -524,8 +302,7 @@ mod tests {
     #[test]
     fn table_alias() {
         let qstring1 = "select * from PaperTag as t;";
-        // let qstring2 = "select * from PaperTag t;";
-
+        
         let res1 = selection(qstring1.as_bytes());
         assert_eq!(
             res1.unwrap().1,
@@ -539,8 +316,7 @@ mod tests {
                 ..Default::default()
             }
         );
-        // let res2 = selection(qstring2.as_bytes());
-        // assert_eq!(res1.unwrap().1, res2.unwrap().1);
+        
     }
 
     #[test]
@@ -560,8 +336,7 @@ mod tests {
                 ..Default::default()
             }
         );
-        // let res2 = selection(qstring2.as_bytes());
-        // assert_eq!(res1.unwrap().1, res2.unwrap().1);
+        
     }
 
     #[test]
@@ -1077,10 +852,6 @@ mod tests {
         };
         assert_eq!(res.unwrap().1, expected_stmt);
 
-        // slightly simplified from
-        // "select PCMember.contactId, group_concat(reviewType separator '')
-        // from PCMember left join PaperReview on (PCMember.contactId=PaperReview.contactId)
-        // group by PCMember.contactId"
         let qstring = "select PCMember.contactId \
                        from PCMember \
                        join PaperReview on (PCMember.contactId=PaperReview.contactId) \
@@ -1108,7 +879,6 @@ mod tests {
         };
         assert_eq!(res.unwrap().1, expected);
 
-        // Same as above, but no brackets
         let qstring = "select PCMember.contactId \
                        from PCMember \
                        join PaperReview on PCMember.contactId=PaperReview.contactId \
@@ -1119,14 +889,7 @@ mod tests {
 
     #[test]
     fn multi_join() {
-        // simplified from
-        // "select max(conflictType), PaperReview.contactId as reviewer, PCMember.contactId as
-        //  pcMember, ChairAssistant.contactId as assistant, Chair.contactId as chair,
-        //  max(PaperReview.reviewNeedsSubmit) as reviewNeedsSubmit from ContactInfo
-        //  left join PaperReview using (contactId) left join PaperConflict using (contactId)
-        //  left join PCMember using (contactId) left join ChairAssistant using (contactId)
-        //  left join Chair using (contactId) where ContactInfo.contactId=?
-        //  group by ContactInfo.contactId;";
+        
         let qstring = "select PCMember.contactId, ChairAssistant.contactId, \
                        Chair.contactId from ContactInfo left join PaperReview using (contactId) \
                        left join PaperConflict using (contactId) left join PCMember using \
@@ -1288,7 +1051,6 @@ mod tests {
                                ON (orders.o_id = ids.ol_i_id);";
         let res = selection(qstr_with_alias.as_bytes());
 
-        // N.B.: Don't alias the inner select to `inner`, which is, well, a SQL keyword!
         let inner_select = SelectStatement {
             tables: vec![Table::from("order_line")],
             fields: columns(&["ol_i_id"]),

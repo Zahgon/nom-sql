@@ -21,14 +21,7 @@ pub enum CompoundSelectOperator {
 }
 
 impl fmt::Display for CompoundSelectOperator {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match *self {
-            CompoundSelectOperator::Union => write!(f, "UNION"),
-            CompoundSelectOperator::DistinctUnion => write!(f, "UNION DISTINCT"),
-            CompoundSelectOperator::Intersect => write!(f, "INTERSECT"),
-            CompoundSelectOperator::Except => write!(f, "EXCEPT"),
-        }
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq, Deserialize, Serialize)]
@@ -39,94 +32,14 @@ pub struct CompoundSelectStatement {
 }
 
 impl fmt::Display for CompoundSelectStatement {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        for (ref op, ref sel) in &self.selects {
-            if op.is_some() {
-                write!(f, " {}", op.as_ref().unwrap())?;
-            }
-            write!(f, " {}", sel)?;
-        }
-        if self.order.is_some() {
-            write!(f, " {}", self.order.as_ref().unwrap())?;
-        }
-        if self.limit.is_some() {
-            write!(f, " {}", self.order.as_ref().unwrap())?;
-        }
-        Ok(())
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
-// Parse compound operator
-fn compound_op(i: &[u8]) -> IResult<&[u8], CompoundSelectOperator> {
-    alt((
-        map(
-            preceded(
-                tag_no_case("union"),
-                opt(preceded(
-                    multispace1,
-                    alt((
-                        map(tag_no_case("all"), |_| false),
-                        map(tag_no_case("distinct"), |_| true),
-                    )),
-                )),
-            ),
-            |distinct| match distinct {
-                // DISTINCT is the default in both MySQL and SQLite
-                None => CompoundSelectOperator::DistinctUnion,
-                Some(d) => {
-                    if d {
-                        CompoundSelectOperator::DistinctUnion
-                    } else {
-                        CompoundSelectOperator::Union
-                    }
-                }
-            },
-        ),
-        map(tag_no_case("intersect"), |_| {
-            CompoundSelectOperator::Intersect
-        }),
-        map(tag_no_case("except"), |_| CompoundSelectOperator::Except),
-    ))(i)
-}
+fn compound_op(i: &[u8]) -> IResult<&[u8], CompoundSelectOperator> { panic!("STUB: not implemented") }
 
-fn other_selects(i: &[u8]) -> IResult<&[u8], (Option<CompoundSelectOperator>, SelectStatement)> {
-    let (remaining_input, (_, op, _, select)) = tuple((
-        multispace0,
-        compound_op,
-        multispace1,
-        opt_delimited(
-            tag("("),
-            delimited(multispace0, nested_selection, multispace0),
-            tag(")"),
-        ),
-    ))(i)?;
+fn other_selects(i: &[u8]) -> IResult<&[u8], (Option<CompoundSelectOperator>, SelectStatement)> { panic!("STUB: not implemented") }
 
-    Ok((remaining_input, (Some(op), select)))
-}
-
-// Parse compound selection
-pub fn compound_selection(i: &[u8]) -> IResult<&[u8], CompoundSelectStatement> {
-    let (remaining_input, (first_select, other_selects, _, order, limit, _)) = tuple((
-        opt_delimited(tag("("), nested_selection, tag(")")),
-        many1(other_selects),
-        multispace0,
-        opt(order_clause),
-        opt(limit_clause),
-        statement_terminator,
-    ))(i)?;
-
-    let mut selects = vec![(None, first_select)];
-    selects.extend(other_selects);
-
-    Ok((
-        remaining_input,
-        CompoundSelectStatement {
-            selects,
-            order,
-            limit,
-        },
-    ))
-}
+pub fn compound_selection(i: &[u8]) -> IResult<&[u8], CompoundSelectStatement> { panic!("STUB: not implemented") }
 
 #[cfg(test)]
 mod tests {

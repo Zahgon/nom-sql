@@ -11,33 +11,12 @@ pub struct Table {
 }
 
 impl fmt::Display for Table {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        if let Some(ref schema) = self.schema {
-            write!(f, "{}.", escape_if_keyword(schema))?;
-        }
-        write!(f, "{}", escape_if_keyword(&self.name))?;
-        if let Some(ref alias) = self.alias {
-            write!(f, " AS {}", escape_if_keyword(alias))?;
-        }
-        Ok(())
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 impl<'a> From<&'a str> for Table {
-    fn from(t: &str) -> Table {
-        Table {
-            name: String::from(t),
-            alias: None,
-            schema: None,
-        }
-    }
+    fn from(t: &str) -> Table { panic!("STUB: not implemented") }
 }
 impl<'a> From<(&'a str, &'a str)> for Table {
-    fn from(t: (&str, &str)) -> Table {
-        Table {
-            name: String::from(t.1),
-            alias: None,
-            schema: Some(String::from(t.0)),
-        }
-    }
+    fn from(t: (&str, &str)) -> Table { panic!("STUB: not implemented") }
 }

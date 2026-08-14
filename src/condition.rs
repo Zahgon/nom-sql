@@ -25,21 +25,7 @@ pub enum ConditionBase {
 }
 
 impl fmt::Display for ConditionBase {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match *self {
-            ConditionBase::Field(ref col) => write!(f, "{}", col),
-            ConditionBase::Literal(ref literal) => write!(f, "{}", literal.to_string()),
-            ConditionBase::LiteralList(ref ll) => write!(
-                f,
-                "({})",
-                ll.iter()
-                    .map(|l| l.to_string())
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            ),
-            ConditionBase::NestedSelect(ref select) => write!(f, "{}", select),
-        }
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
@@ -50,38 +36,11 @@ pub struct ConditionTree {
 }
 
 impl<'a> ConditionTree {
-    pub fn contained_columns(&'a self) -> HashSet<&'a Column> {
-        let mut s = HashSet::new();
-        let mut q = VecDeque::<&'a ConditionTree>::new();
-        q.push_back(self);
-        while let Some(ref ct) = q.pop_front() {
-            match *ct.left.as_ref() {
-                ConditionExpression::Base(ConditionBase::Field(ref c)) => {
-                    s.insert(c);
-                }
-                ConditionExpression::LogicalOp(ref ct)
-                | ConditionExpression::ComparisonOp(ref ct) => q.push_back(ct),
-                _ => (),
-            }
-            match *ct.right.as_ref() {
-                ConditionExpression::Base(ConditionBase::Field(ref c)) => {
-                    s.insert(c);
-                }
-                ConditionExpression::LogicalOp(ref ct)
-                | ConditionExpression::ComparisonOp(ref ct) => q.push_back(ct),
-                _ => (),
-            }
-        }
-        s
-    }
+    pub fn contained_columns(&'a self) -> HashSet<&'a Column> { panic!("STUB: not implemented") }
 }
 
 impl fmt::Display for ConditionTree {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "{}", self.left)?;
-        write!(f, " {} ", self.operator)?;
-        write!(f, "{}", self.right)
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
@@ -96,235 +55,30 @@ pub enum ConditionExpression {
 }
 
 impl fmt::Display for ConditionExpression {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match *self {
-            ConditionExpression::ComparisonOp(ref tree) => write!(f, "{}", tree),
-            ConditionExpression::LogicalOp(ref tree) => write!(f, "{}", tree),
-            ConditionExpression::NegationOp(ref expr) => write!(f, "NOT {}", expr),
-            ConditionExpression::ExistsOp(ref expr) => write!(f, "EXISTS {}", expr),
-            ConditionExpression::Bracketed(ref expr) => write!(f, "({})", expr),
-            ConditionExpression::Base(ref base) => write!(f, "{}", base),
-            ConditionExpression::Arithmetic(ref expr) => write!(f, "{}", expr),
-        }
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
-// Parse a conditional expression into a condition tree structure
-pub fn condition_expr(i: &[u8]) -> IResult<&[u8], ConditionExpression> {
-    let cond = map(
-        separated_pair(
-            and_expr,
-            delimited(multispace0, tag_no_case("or"), multispace1),
-            condition_expr,
-        ),
-        |p| {
-            ConditionExpression::LogicalOp(ConditionTree {
-                operator: Operator::Or,
-                left: Box::new(p.0),
-                right: Box::new(p.1),
-            })
-        },
-    );
+pub fn condition_expr(i: &[u8]) -> IResult<&[u8], ConditionExpression> { panic!("STUB: not implemented") }
 
-    alt((cond, and_expr))(i)
-}
+pub fn and_expr(i: &[u8]) -> IResult<&[u8], ConditionExpression> { panic!("STUB: not implemented") }
 
-pub fn and_expr(i: &[u8]) -> IResult<&[u8], ConditionExpression> {
-    let cond = map(
-        separated_pair(
-            parenthetical_expr,
-            delimited(multispace0, tag_no_case("and"), multispace1),
-            and_expr,
-        ),
-        |p| {
-            ConditionExpression::LogicalOp(ConditionTree {
-                operator: Operator::And,
-                left: Box::new(p.0),
-                right: Box::new(p.1),
-            })
-        },
-    );
+fn parenthetical_expr_helper(i: &[u8]) -> IResult<&[u8], ConditionExpression> { panic!("STUB: not implemented") }
 
-    alt((cond, parenthetical_expr))(i)
-}
+pub fn parenthetical_expr(i: &[u8]) -> IResult<&[u8], ConditionExpression> { panic!("STUB: not implemented") }
 
-fn parenthetical_expr_helper(i: &[u8]) -> IResult<&[u8], ConditionExpression> {
-    let (remaining_input, (_, _, left_expr, _, _, _, operator, _, right_expr)) = tuple((
-        tag("("),
-        multispace0,
-        simple_expr,
-        multispace0,
-        tag(")"),
-        multispace0,
-        binary_comparison_operator,
-        multispace0,
-        simple_expr,
-    ))(i)?;
+pub fn not_expr(i: &[u8]) -> IResult<&[u8], ConditionExpression> { panic!("STUB: not implemented") }
 
-    let left = Box::new(ConditionExpression::Bracketed(Box::new(left_expr)));
-    let right = Box::new(right_expr);
-    let cond = ConditionExpression::ComparisonOp(ConditionTree {
-        operator,
-        left,
-        right,
-    });
+fn is_null(i: &[u8]) -> IResult<&[u8], (Operator, ConditionExpression)> { panic!("STUB: not implemented") }
 
-    Ok((remaining_input, cond))
-}
+fn in_operation(i: &[u8]) -> IResult<&[u8], (Operator, ConditionExpression)> { panic!("STUB: not implemented") }
 
-pub fn parenthetical_expr(i: &[u8]) -> IResult<&[u8], ConditionExpression> {
-    alt((
-        parenthetical_expr_helper,
-        map(
-            delimited(
-                terminated(tag("("), multispace0),
-                condition_expr,
-                delimited(multispace0, tag(")"), multispace0),
-            ),
-            |inner| ConditionExpression::Bracketed(Box::new(inner)),
-        ),
-        not_expr,
-    ))(i)
-}
+fn boolean_primary_rest(i: &[u8]) -> IResult<&[u8], (Operator, ConditionExpression)> { panic!("STUB: not implemented") }
 
-pub fn not_expr(i: &[u8]) -> IResult<&[u8], ConditionExpression> {
-    alt((
-        map(
-            preceded(pair(tag_no_case("not"), multispace1), parenthetical_expr),
-            |right| ConditionExpression::NegationOp(Box::new(right)),
-        ),
-        boolean_primary,
-    ))(i)
-}
+fn boolean_primary(i: &[u8]) -> IResult<&[u8], ConditionExpression> { panic!("STUB: not implemented") }
 
-fn is_null(i: &[u8]) -> IResult<&[u8], (Operator, ConditionExpression)> {
-    let (remaining_input, (_, _, not, _, _)) = tuple((
-        tag_no_case("is"),
-        multispace0,
-        opt(tag_no_case("not")),
-        multispace0,
-        tag_no_case("null"),
-    ))(i)?;
+fn predicate(i: &[u8]) -> IResult<&[u8], ConditionExpression> { panic!("STUB: not implemented") }
 
-    // XXX(malte): bit of a hack; would consumers ever need to know
-    // about "IS NULL" vs. "= NULL"?
-    Ok((
-        remaining_input,
-        (
-            if not.is_some() {
-                Operator::NotEqual
-            } else {
-                Operator::Equal
-            },
-            ConditionExpression::Base(ConditionBase::Literal(Literal::Null)),
-        ),
-    ))
-}
-
-fn in_operation(i: &[u8]) -> IResult<&[u8], (Operator, ConditionExpression)> {
-    map(
-        separated_pair(
-            opt(terminated(tag_no_case("not"), multispace1)),
-            terminated(tag_no_case("in"), multispace0),
-            alt((
-                map(delimited(tag("("), nested_selection, tag(")")), |s| {
-                    ConditionBase::NestedSelect(Box::new(s))
-                }),
-                map(delimited(tag("("), value_list, tag(")")), |vs| {
-                    ConditionBase::LiteralList(vs)
-                }),
-            )),
-        ),
-        |p| {
-            let nested = ConditionExpression::Base(p.1);
-            if (p.0).is_some() {
-                (Operator::NotIn, nested)
-            } else {
-                (Operator::In, nested)
-            }
-        },
-    )(i)
-}
-
-fn boolean_primary_rest(i: &[u8]) -> IResult<&[u8], (Operator, ConditionExpression)> {
-    alt((
-        is_null,
-        in_operation,
-        separated_pair(binary_comparison_operator, multispace0, predicate),
-    ))(i)
-}
-
-fn boolean_primary(i: &[u8]) -> IResult<&[u8], ConditionExpression> {
-    alt((
-        map(
-            separated_pair(predicate, multispace0, boolean_primary_rest),
-            |e: (ConditionExpression, (Operator, ConditionExpression))| {
-                ConditionExpression::ComparisonOp(ConditionTree {
-                    operator: (e.1).0,
-                    left: Box::new(e.0),
-                    right: Box::new((e.1).1),
-                })
-            },
-        ),
-        predicate,
-    ))(i)
-}
-
-fn predicate(i: &[u8]) -> IResult<&[u8], ConditionExpression> {
-    let nested_exists = map(
-        tuple((
-            opt(delimited(multispace0, tag_no_case("not"), multispace1)),
-            delimited(multispace0, tag_no_case("exists"), multispace0),
-            delimited(
-                pair(tag("("), multispace0),
-                nested_selection,
-                pair(multispace0, tag(")")),
-            ),
-        )),
-        |p| {
-            let nested = ConditionExpression::ExistsOp(Box::new(p.2));
-            if (p.0).is_some() {
-                ConditionExpression::NegationOp(Box::new(nested))
-            } else {
-                nested
-            }
-        },
-    );
-
-    alt((
-        simple_expr,
-        nested_exists,
-    ))(i)
-}
-
-fn simple_expr(i: &[u8]) -> IResult<&[u8], ConditionExpression> {
-    alt((
-        map(
-            delimited(
-                terminated(tag("("), multispace0),
-                arithmetic_expression,
-                preceded(multispace0, tag(")")),
-            ),
-            |e| {
-                ConditionExpression::Bracketed(Box::new(ConditionExpression::Arithmetic(Box::new(
-                    e,
-                ))))
-            },
-        ),
-        map(arithmetic_expression, |e| {
-            ConditionExpression::Arithmetic(Box::new(e))
-        }),
-        map(literal, |lit| {
-            ConditionExpression::Base(ConditionBase::Literal(lit))
-        }),
-        map(column_identifier, |f| {
-            ConditionExpression::Base(ConditionBase::Field(f))
-        }),
-        map(delimited(tag("("), nested_selection, tag(")")), |s| {
-            ConditionExpression::Base(ConditionBase::NestedSelect(Box::new(s)))
-        }),
-    ))(i)
-}
+fn simple_expr(i: &[u8]) -> IResult<&[u8], ConditionExpression> { panic!("STUB: not implemented") }
 
 #[cfg(test)]
 mod tests {

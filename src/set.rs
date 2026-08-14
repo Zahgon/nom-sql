@@ -13,27 +13,10 @@ pub struct SetStatement {
 }
 
 impl fmt::Display for SetStatement {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "SET ")?;
-        write!(f, "{} = {}", self.variable, self.value.to_string())?;
-        Ok(())
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
-pub fn set(i: &[u8]) -> IResult<&[u8], SetStatement> {
-    let (remaining_input, (_, _, var, _, _, _, value, _)) = tuple((
-        tag_no_case("set"),
-        multispace1,
-        sql_identifier,
-        multispace0,
-        tag_no_case("="),
-        multispace0,
-        literal,
-        statement_terminator,
-    ))(i)?;
-    let variable = String::from(str::from_utf8(var).unwrap());
-    Ok((remaining_input, SetStatement { variable, value }))
-}
+pub fn set(i: &[u8]) -> IResult<&[u8], SetStatement> { panic!("STUB: not implemented") }
 
 #[cfg(test)]
 mod tests {

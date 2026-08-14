@@ -12,31 +12,18 @@ use table::Table;
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
 pub enum JoinRightSide {
-    /// A single table.
+    
     Table(Table),
-    /// A comma-separated (and implicitly joined) sequence of tables.
+    
     Tables(Vec<Table>),
-    /// A nested selection, represented as (query, alias).
+    
     NestedSelect(Box<SelectStatement>, Option<String>),
-    /// A nested join clause.
+    
     NestedJoin(Box<JoinClause>),
 }
 
 impl fmt::Display for JoinRightSide {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match *self {
-            JoinRightSide::Table(ref t) => write!(f, "{}", t)?,
-            JoinRightSide::NestedSelect(ref q, ref a) => {
-                write!(f, "({})", q)?;
-                if a.is_some() {
-                    write!(f, " AS {}", a.as_ref().unwrap())?;
-                }
-            }
-            JoinRightSide::NestedJoin(ref jc) => write!(f, "({})", jc)?,
-            _ => unimplemented!(),
-        }
-        Ok(())
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
@@ -51,18 +38,7 @@ pub enum JoinOperator {
 }
 
 impl fmt::Display for JoinOperator {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match *self {
-            JoinOperator::Join => write!(f, "JOIN")?,
-            JoinOperator::LeftJoin => write!(f, "LEFT JOIN")?,
-            JoinOperator::LeftOuterJoin => write!(f, "LEFT OUTER JOIN")?,
-            JoinOperator::RightJoin => write!(f, "RIGHT JOIN")?,
-            JoinOperator::InnerJoin => write!(f, "INNER JOIN")?,
-            JoinOperator::CrossJoin => write!(f, "CROSS JOIN")?,
-            JoinOperator::StraightJoin => write!(f, "STRAIGHT JOIN")?,
-        }
-        Ok(())
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
@@ -72,37 +48,10 @@ pub enum JoinConstraint {
 }
 
 impl fmt::Display for JoinConstraint {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match *self {
-            JoinConstraint::On(ref ce) => write!(f, "ON {}", ce)?,
-            JoinConstraint::Using(ref columns) => write!(
-                f,
-                "USING ({})",
-                columns
-                    .iter()
-                    .map(|c| format!("{}", c))
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            )?,
-        }
-        Ok(())
-    }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { panic!("STUB: not implemented") }
 }
 
-// Parse binary comparison operators
-pub fn join_operator(i: &[u8]) -> IResult<&[u8], JoinOperator> {
-    alt((
-        map(tag_no_case("join"), |_| JoinOperator::Join),
-        map(tag_no_case("left join"), |_| JoinOperator::LeftJoin),
-        map(tag_no_case("left outer join"), |_| {
-            JoinOperator::LeftOuterJoin
-        }),
-        map(tag_no_case("right join"), |_| JoinOperator::RightJoin),
-        map(tag_no_case("inner join"), |_| JoinOperator::InnerJoin),
-        map(tag_no_case("cross join"), |_| JoinOperator::CrossJoin),
-        map(tag_no_case("straight_join"), |_| JoinOperator::StraightJoin),
-    ))(i)
-}
+pub fn join_operator(i: &[u8]) -> IResult<&[u8], JoinOperator> { panic!("STUB: not implemented") }
 
 #[cfg(test)]
 mod tests {
